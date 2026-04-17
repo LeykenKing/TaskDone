@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "TaskDone": {
+      "commandName": "Project",
+      "commandLineArgs": "\"C:\\SourceFolder\" \"C:\\ReplicaFolder\" 5 \"C:\\LogFile\\LogFile\""
+    }
+  }
+}
