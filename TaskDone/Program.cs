@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -18,28 +18,33 @@ class FolderSync
         string replica = args[1]; //Receives THE Replica Folder Path
         int interval = int.Parse(args[2]); //Receives THE Interval Time in seconds, and convert it to an integer, since the arguments are received as strings
         string logFile = args[3]; //Receives THE Log File Path, where the log will be registered
+        int numberFile = 2;
         while (true)    //Making shor that the synchronization process is always running
         {
             try
             {
+
+
                 SynchronizeFolders(source, replica, logFile); //Since we want to allways check if the folder are synchronized
                 Log(logFile, $"Synchronization complete");
-            //    Console.WriteLine("Synchronization complete."); //Sucess Mensage, every time the synchronization process is complete.
+                //    Console.WriteLine("Synchronization complete."); //Sucess Mensage, every time the synchronization process is complete.
+                numberFile++;
+                CreateFiles(source, numberFile, logFile); //Create a new file in the source folder
             }
             catch (Exception ex)
             {
                 Log(logFile, $"An error occurred:" + ex.Message);//Error Mensage if an error occurs during the synchronization process
-             //   Console.WriteLine("An error occurred: " + ex.Message);
+                                                                 //   Console.WriteLine("An error occurred: " + ex.Message);
             }
             Thread.Sleep(interval * 1000); //This is in milliseconds, so is multiply by 1000 to get the seconds
             CopyFiles(source, replica, logFile); //Copy the files from the source folder to the replica folder
             DeleteReplicaFiles(replica, logFile); //Delete the replica folder files
         }
 
-   
+
     }
 
-    static void SynchronizeFolders(string sourceFolder, string replicaFolder,string logFile) //Receives the Source Folder and the Replica Folder
+    static void SynchronizeFolders(string sourceFolder, string replicaFolder, string logFile) //Receives the Source Folder and the Replica Folder
     {
         // Ensure replica folder exists
 
@@ -59,12 +64,12 @@ class FolderSync
 
         if (Directory.Exists(sourceFolder))
         {
-        //    Console.WriteLine("The Source folder  exists."); //Confirmation Mensage if the folder already exists
+            //    Console.WriteLine("The Source folder  exists."); //Confirmation Mensage if the folder already exists
             Log(logFile, $"Source Folder  exist: {sourceFolder}"); //Register  the action in the log file
         }
 
     }
-    static void CopyFiles(string sourceFolder, string replicaFolder,string logFile)
+    static void CopyFiles(string sourceFolder, string replicaFolder, string logFile)
     {
         try
         {
@@ -81,7 +86,7 @@ class FolderSync
         }
         catch (Exception ex)
         {
-      //      Console.WriteLine($"Error: {ex.Message}");
+
             Log(logFile, $"Error during the copying process: {ex.Message}"); //Register  the action in the lof file
         }
     }
@@ -110,14 +115,28 @@ class FolderSync
     }
     static void DeleteReplicaFiles(string replicaFolder, string logFile) //Delete Files Method
     {
-   
-        foreach (var fileInFolder in  Directory.GetFiles(replicaFolder)) //Checking/Running through all the files in the folder
+
+        foreach (var fileInFolder in Directory.GetFiles(replicaFolder)) //Checking/Running through all the files in the folder
         {
-            
+
             File.Delete(fileInFolder); //Delete the file
 
-          
+
             Log(logFile, $"File{fileInFolder} Deleted from {replicaFolder}"); //Register  the action in the lof file
+        }
+    }
+    static void CreateFiles(string Folder, int number, string logFile) //Create Files Method
+    {
+
+        if (File.Exists(Folder + "\\File" + number + ".txt")) //Check if the file already exists in the source folder
+        {
+            Log(logFile, $"File{number} already exists in {Folder}"); //Register  the action in the log file
+        }
+        else
+        {
+            File.Create(Folder + "\\File" + number + ".txt"); //Create a new file in the source folder
+            Log(logFile, $"File{number} Created in {Folder}");
+            
         }
     }
 }
